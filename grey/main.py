@@ -1,5 +1,30 @@
 import sys, pygame, random, math
+from collections import defaultdict
 import var, terrain, structure, automaton, text, intro
+
+class Profile:
+  def __init__(self):
+    self.reset()
+  def reset(self):
+    self.ts = defaultdict(float)
+    self.t0 = {}
+    self.lastdraw = 0
+  def start(self, name):
+    self.t0[name] = pygame.time.get_ticks()
+  def stop(self, name):
+    f = 1/50
+    self.ts[name] *= 1 - f
+    self.ts[name] += f * (pygame.time.get_ticks() - self.t0[name])
+  def stats(self):
+    return " ".join(f"{name}:{t:.1f}" for name, t in self.ts.items())
+  def printevery(self, dt):
+    t = pygame.time.get_ticks()
+    if t - self.lastdraw >= dt:
+      print(self.stats())
+      self.lastdraw = t
+
+profile = Profile()
+
 
 def main():
 
@@ -64,7 +89,11 @@ def main():
   text.addnotice("All personnel evacuate to City Hall")
 
   while playing and automaton.ncheck > 0:
+    profile.start("update")
+    profile.start("uauto")
     automaton.update()
+    profile.stop("uauto")
+    profile.start("uevent")
     pygame.event.get()
     keys = pygame.key.get_pressed()
     clicks = pygame.mouse.get_pressed()
@@ -166,10 +195,18 @@ def main():
         rightclick = False
         if torightscoot:
           xg, yg = xf + xr0 - var.xv2, yf + yr0 - var.yv2
-  
+    profile.stop("uevent")
+    profile.start("ustructure")
+    profile.start("uinfect")
     structure.infect(automaton.layer)
+    profile.stop("uinfect")
+    profile.start("udisinfect")
     structure.disinfect(automaton.killmap)
+    profile.stop("udisinfect")
+    profile.start("ustrup")
     structure.update()
+    profile.stop("ustrup")
+    profile.stop("ustructure")
   
     dx, dy = xg - xf, yg - yf
     if dx or dy:
@@ -190,6 +227,8 @@ def main():
       elif abs(dy) > 1/zf: yf = int(yf*(1-zf) + yg*zf)
       else: yf = yg
   
+    profile.stop("update")
+    profile.start("render")
     a0 = math.floor((xf-var.xv2)/var.xm)
     a1 = math.floor((xf+var.xv2)/var.xm)
     b0 = math.floor((yf-var.yv2)/var.ym)
@@ -210,9 +249,11 @@ def main():
       s.draw0(view)
     for s in structure.slist:
       s.draw1(view)
-  
+
+    automaton.layer.set_colorkey(var.black)
     for p in ps:
       view.blit(automaton.layer, p)
+    automaton.layer.set_colorkey(None)
   
     screen.blit(view, (0, 0))
   
@@ -242,7 +283,7 @@ def main():
     pygame.display.flip()
     if var.launching:
       playing = False
-  
+    profile.stop("render")
   if var.launching:
     intro.ending(screen)
     

@@ -1,13 +1,28 @@
 import pygame, random
 import var
 
+class Profile:
+	def __init__(self):
+		self.reset()
+	def reset(self):
+		self.ts = []
+		self.t0 = None
+	def start(self):
+		self.t0 = pygame.time.get_ticks()
+	def stop(self):
+		self.ts.append(pygame.time.get_ticks() - self.t0)
+	def stats(self):
+		return f"{len(self.ts)} frames ; {sum(self.ts)}ms total"
+
+profile = Profile()
+
 def initialize():
   global asize, amap, amap2, killmap, newcheck, jace, xa, ya
   asize = xa, ya = var.xm // var.cell, var.ym // var.cell
-  amap = pygame.Surface(asize)
-  amap2 = pygame.Surface(asize)
+  amap = pygame.Surface(asize).convert()
+  amap2 = pygame.Surface(asize).convert()
   amap2.fill(var.black)
-  killmap = pygame.Surface(asize)
+  killmap = pygame.Surface(asize).convert()
   killmap.set_colorkey(var.white)
   killmap.fill(var.white)
   newcheck = set()  # set of all cells that need to be checked
@@ -28,6 +43,7 @@ def initialize():
 
 def update():
   global lastgen, index0, amap, jace, newcheck, amap2, xa, ya
+  profile.start()
   now = pygame.time.get_ticks()
   dtime = float(now - lastgen) / var.gen
   index1 = min(int(dtime * len(tocheck) * 1.1), ncheck)
@@ -48,6 +64,7 @@ def update():
       amap2.set_at((x,y), (var.black, var.grey)[isset])
       newcheck |= neigh
   index0 = index1
+  profile.stop()
   if dtime >= 1: startgen()
 
 def startgen():
@@ -56,11 +73,11 @@ def startgen():
   ncheck = len(tocheck)
   newcheck = set()
   amap.blit(amap2, (0,0))
-  amap.set_colorkey(var.black)
   amap.blit(killmap, (0,0))
   amap2 = amap.copy()
   layer = pygame.transform.scale(amap, var.msize)
   lastgen = pygame.time.get_ticks()
   index0 = 0
+  profile.reset()
 
 

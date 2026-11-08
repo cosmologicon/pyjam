@@ -97,7 +97,7 @@ def ending(screen):
     x = random.randint(0, screen.get_width())
     sfield.set_at((x,y), var.white)
   pygame.draw.circle(sfield, var.grey, (sfield.get_width()/2, sfield.get_height() + 5000), 5100)
-  for j in range(50, screen.get_height()/2):
+  for j in range(50, screen.get_height()//2):
     screen.blit(sfield, (0,0))
     pygame.draw.circle(screen, var.white, (sfield.get_width()/2, sfield.get_height() - 2*j), 4)
     pygame.display.flip()
@@ -116,8 +116,10 @@ def ending(screen):
   y = screen.get_height()
   t0 = pygame.time.get_ticks()
   pygame.event.clear()
+  clock = pygame.time.Clock()
   while not pygame.event.peek(pygame.KEYUP):
     pygame.event.clear()
+    clock.tick(120)
     screen.blit(sfield, (0,0))
     pygame.draw.circle(screen, var.grey, (x + int(6 * math.sin((pygame.time.get_ticks() - t0) / 50.)), y), 2)
     pygame.display.flip()
