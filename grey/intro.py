@@ -31,6 +31,7 @@ def go1(screen):
   for m in messages:
     text.addmessage(m, var.white, var.xv2, var.yv - 100)
     going = True
+    clock = pygame.time.Clock()
     while going:
       screen.fill(var.black)
       screen.blit(backdrop, (0, h))
@@ -40,6 +41,7 @@ def go1(screen):
       pygame.display.flip()
       if pygame.event.peek(pygame.KEYUP): return False
       pygame.event.pump()
+      clock.tick(120)
       if j == 2:
         xvic -= 0.04
         yvic += 0.04

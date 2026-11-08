@@ -74,8 +74,10 @@ def main():
     for p in ps:
       view.blit(tmap, p)
     view2 = view.copy()
+    automaton.layer.set_colorkey(var.black)
     for p in ps:
       view2.blit(automaton.layer, p)
+    automaton.layer.set_colorkey(None)
     intro.go2(screen, view, view2)
     intro.showtitle(screen)
   else:
