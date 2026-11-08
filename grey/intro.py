@@ -93,7 +93,7 @@ def showtitle(screen):
 def ending(screen):
   sfield = screen.copy()
   sfield.fill(var.black)
-  for y in xrange(0, screen.get_height()):
+  for y in range(0, screen.get_height()):
     x = random.randint(0, screen.get_width())
     sfield.set_at((x,y), var.white)
   pygame.draw.circle(sfield, var.grey, (sfield.get_width()/2, sfield.get_height() + 5000), 5100)

@@ -18,16 +18,16 @@ class tthread (threading.Thread):
     hill = pygame.Surface((6*self.fsize, 6*self.fsize)).convert_alpha()
     hill.fill(var.black)
     self.map.fill(self.color1)
-    for h in xrange(1, 30):
+    for h in range(1, 30):
       color = (self.color2[0], self.color2[1], self.color2[2], h)
       r = int(self.fsize * math.sqrt(-2. * math.log(h/30.)))
       pygame.draw.circle(hill, color, (3*self.fsize, 3*self.fsize), r)
     sx, sy = self.size
-    for k in xrange(0, self.nhill):
+    for k in range(0, self.nhill):
       s = random.randint(2*self.fsize, 6*self.fsize)
       px, py = random.randint(0, sx), random.randint(0, sy)
-      for a in xrange(0, 1+int((px + s)/sx)):
-        for b in xrange(0, 1+int((py + s)/sy)):
+      for a in range(0, 1+int((px + s)/sx)):
+        for b in range(0, 1+int((py + s)/sy)):
           self.map.blit(pygame.transform.scale(hill, (s,s)), (px-a*sx, py-b*sy))
 
     university = pygame.image.load("university.png").convert_alpha()

@@ -3,7 +3,7 @@ import var
 
 def initialize():
   global asize, amap, amap2, killmap, newcheck, jace, xa, ya
-  asize = xa, ya = var.xm / var.cell, var.ym / var.cell
+  asize = xa, ya = var.xm // var.cell, var.ym // var.cell
   amap = pygame.Surface(asize)
   amap2 = pygame.Surface(asize)
   amap2.fill(var.black)
@@ -12,12 +12,12 @@ def initialize():
   killmap.fill(var.white)
   newcheck = set()  # set of all cells that need to be checked
   r = var.carad
-  for x in xrange(-r, r):
-    for y in xrange(-r, r):
+  for x in range(-r, r):
+    for y in range(-r, r):
       if x*x + y*y < r*r and random.random() < 0.5:
         amap2.set_at((x % xa, y % ya), var.grey)
-  for x in xrange(-r-1, r+1):
-    for y in xrange(-r-1, r+1):
+  for x in range(-r-1, r+1):
+    for y in range(-r-1, r+1):
       newcheck.add((x % xa, y % ya))
   jace = set()
   for x in (-1,0,1):
@@ -31,7 +31,7 @@ def update():
   now = pygame.time.get_ticks()
   dtime = float(now - lastgen) / var.gen
   index1 = min(int(dtime * len(tocheck) * 1.1), ncheck)
-  for j in xrange(index0, index1):
+  for j in range(index0, index1):
     x, y = tocheck[j]
     neigh = set()
     for dx, dy in jace:

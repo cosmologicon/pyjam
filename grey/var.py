@@ -2,11 +2,11 @@
 
 # map size in pixels
 msize = xm, ym = 2000, 2000
-xm2, ym2 = xm/2, ym/2
+xm2, ym2 = xm//2, ym//2
 
 # viewport size
 vsize = xv, yv = 720, 540
-xv2, yv2 = xv/2, yv/2
+xv2, yv2 = xv//2, yv//2
 
 # fadein time for text
 tfade = 800

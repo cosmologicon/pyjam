@@ -3,8 +3,8 @@ import var, text
 
 def makegrey(img):
   img2 = img.copy()
-  for x in xrange(0, img.get_width()):
-    for y in xrange(0, img.get_height()):
+  for x in range(0, img.get_width()):
+    for y in range(0, img.get_height()):
       r, g, b, alf = img.get_at((x, y))
       img2.set_at((x, y), (r/3, g/3, b/3, alf))
   return img2
@@ -81,7 +81,7 @@ def update():
 
 def remove(x, y, r):
   global slist, rlist, toupdate
-  for j in xrange(0, len(slist)):
+  for j in range(0, len(slist)):
     xs, ys = slist[j].pos
     dx = (xs - x + var.xm2) % var.xm - var.xm2
     dy = (ys - y + var.ym2) % var.ym - var.ym2
@@ -91,7 +91,7 @@ def remove(x, y, r):
 
 def toonear(x, y):
   global slist
-  for j in xrange(0, len(slist)):
+  for j in range(0, len(slist)):
     xs, ys = slist[j].pos
     dx = (xs - x + var.xm2) % var.xm - var.xm2
     dy = (ys - y + var.ym2) % var.ym - var.ym2
@@ -101,7 +101,7 @@ def toonear(x, y):
 
 def infect(imap):
   global slist, rlist, toupdate
-  for j in xrange(0, len(slist)):
+  for j in range(0, len(slist)):
     xs, ys = slist[j].pos
     if imap.get_at((xs % var.xm, ys % var.ym)) == var.grey:
       rlist.add(j)
@@ -143,8 +143,8 @@ class Structure:
     a1 = int(math.floor(float(self.xa + var.srad) / var.xm))
     b0 = int(math.floor(float(self.ya - var.srad) / var.ym))
     b1 = int(math.floor(float(self.ya + var.srad) / var.ym))
-    for a in xrange(a0, a1+1):
-      for b in xrange(b0, b1+1):
+    for a in range(a0, a1+1):
+      for b in range(b0, b1+1):
         x = self.xa - a * var.xm - var.srad
         y = self.ya - b * var.ym - var.srad
         self.spot.add((x,y))

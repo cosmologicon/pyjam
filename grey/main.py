@@ -24,7 +24,7 @@ def main():
 
   topbar = pygame.Surface((var.xv, 54)).convert_alpha()
   topbar.fill(var.thingrey)
-  for j in xrange(1, 7):
+  for j in range(1, 7):
     pygame.draw.line(topbar, var.white, (54*j, 0), (54*j, 54))
   j = 54/2
   cicon = { "factory": structure.fimg, "electric": structure.eimg, "mine": structure.mimg,
@@ -43,8 +43,8 @@ def main():
     b0 = math.floor((yf-var.yv2)/var.ym)
     b1 = math.floor((yf+var.yv2)/var.ym)
     ps = set()
-    for a in xrange(int(a0), int(a1)+1):
-      for b in xrange(int(b0), int(b1)+1):
+    for a in range(int(a0), int(a1)+1):
+      for b in range(int(b0), int(b1)+1):
         ps.add((var.xv2 - xf + a * var.xm, var.yv2 - yf + b * var.ym))
     for p in ps:
       view.blit(tmap, p)
@@ -195,8 +195,8 @@ def main():
     b0 = math.floor((yf-var.yv2)/var.ym)
     b1 = math.floor((yf+var.yv2)/var.ym)
     ps = set()
-    for a in xrange(int(a0), int(a1)+1):
-      for b in xrange(int(b0), int(b1)+1):
+    for a in range(int(a0), int(a1)+1):
+      for b in range(int(b0), int(b1)+1):
         ps.add((var.xv2 - xf + a * var.xm, var.yv2 - yf + b * var.ym))
     for p in ps:
       view.blit(tmap, p)
