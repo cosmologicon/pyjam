@@ -1,6 +1,6 @@
 import sys, pygame, random, math
 from collections import defaultdict
-import var, terrain, structure, automaton, text, intro
+import var, terrain, structure, automaton, text, intro, util
 
 class Profile:
   def __init__(self):
@@ -25,6 +25,14 @@ class Profile:
 
 profile = Profile()
 
+class Tutorial:
+  def __init__(self):
+    self.tips = {}
+  def add(self, tipname, tiptext):
+    self.tips[tipname] = text.addtip(tiptext)
+  def finish(self, tipname):
+    self.tips[tipname].alive = False
+tutorial = Tutorial()
 
 def main():
 
@@ -33,8 +41,15 @@ def main():
   xf, yf = 0, 0  # viewport offset
   xg, yg = 0, 0  # viewport destination
 
+  def onscreen(pos):
+    x, y = pos
+    dx = util.zmod(xf - x, var.xm)
+    dy = util.zmod(yf - y, var.ym)
+    return abs(dx) < var.xv2 and abs(dy) < var.yv2
+
   view = pygame.Surface(var.vsize)
   screen = pygame.display.set_mode((var.xv, var.yv))
+  pygame.display.set_caption("Grey")
   rightclick = False
   leftclick = False
   isj = False
@@ -88,15 +103,23 @@ def main():
     tmap0 = terr.getterrain().convert_alpha()
     tmap = tmap0.copy()
 
+  text.clear()
   text.addnotice("All personnel evacuate to City Hall")
 
+  tutorial.add("rbdrag", "Right button drag to pan")
+  tutorial.add("cityhall", "Locate City Hall")
+  tutorial.add("clickmine", "Click on the Ore Mine icon")
+  tutorial.add("placemine", "Place a mine within range of both factory and power")
+  tutorial.add("placemine2", "Mines may not be placed within range of each other")
   while playing and automaton.ncheck > 0:
+    for event in pygame.event.get():
+      if event.type == pygame.QUIT:
+        playing = False
     profile.start("update")
     profile.start("uauto")
     automaton.update()
     profile.stop("uauto")
     profile.start("uevent")
-    pygame.event.get()
     keys = pygame.key.get_pressed()
     clicks = pygame.mouse.get_pressed()
   
@@ -104,8 +127,8 @@ def main():
       playing = False
 
     xc0, yc0 = pygame.mouse.get_pos()
-    xc = (xc0 + xf - var.xv2 + var.xm2) % var.xm - var.xm2
-    yc = (yc0 + yf - var.yv2 + var.ym2) % var.ym - var.ym2
+    xc = int(util.zmod(xc0 + xf - var.xv2, var.xm))
+    yc = int(util.zmod(yc0 + yf - var.yv2, var.ym))
 
     leftclicking = clicks[0] and not leftclick
     leftclick = clicks[0]
@@ -114,7 +137,9 @@ def main():
       if yc0 < 54:
         if xc0 < 54: cursormode = "factory"
         elif xc0 < 2*54: cursormode = "electric"
-        elif xc0 < 3*54: cursormode = "mine"
+        elif xc0 < 3*54:
+          cursormode = "mine"
+          tutorial.finish("clickmine")
         elif xc0 < 4*54: cursormode = "shield"
         elif xc0 < 5*54: cursormode = "launch"
         elif xc0 < 6*54: cursormode = "warhead"
@@ -144,6 +169,9 @@ def main():
           var.money -= var.cost['shield']
           cursormode = ""
         elif cursormode == "mine":
+          tutorial.finish("placemine")
+          if any(s.takesspace() for s in structure.slist):
+            tutorial.finish("placemine2")
           structure.slist.append(structure.Mine((xc, yc)))
           var.money -= var.cost['mine']
           cursormode = ""
@@ -191,6 +219,7 @@ def main():
           xg, yg = xf, yf
       else:
         torightscoot = rightclick = True
+        tutorial.finish("rbdrag")
       xr0, yr0 = xr, yr
     else:
       if rightclick:
@@ -228,6 +257,8 @@ def main():
       elif dy < -200: yf -= 100
       elif abs(dy) > 1/zf: yf = int(yf*(1-zf) + yg*zf)
       else: yf = yg
+    if onscreen((var.xm2, var.ym2)):
+      tutorial.finish("cityhall")
   
     profile.stop("update")
     profile.start("render")
@@ -258,27 +289,38 @@ def main():
     automaton.layer.set_colorkey(None)
   
     screen.blit(view, (0, 0))
-  
+
     screen.blit(topbar, (0, 0))
-    mtext = text.font.render("Resources: " + str(int(var.money)), True, var.white)  
-    screen.blit(mtext, (500, 0))
+    text.render_at(screen, "Resources: " + str(int(var.money)), (440, 0), color = var.white)
+    mtext = f"Surface infected: {100 * automaton.finfected():.2f}%"
+    text.render_at(screen, mtext, (440, 20), color = var.white)
+    
   
     text.update(screen)
+
+    def tooltip(lines):
+      for jline, line in enumerate(lines):
+        text.render_at(screen, line, (0, 54 + 20 * jline), color = var.black)
     if yc0 < 54:
       n = int(xc0 / 54)
       if n < 6:
         s = var.stype[n]
-        mtext = text.font.render(var.bname[s], True, var.black)  
-        screen.blit(mtext, (0, 54))
-        mtext = text.font.render("Cost: " + str(var.cost[s]), True, var.black)  
-        screen.blit(mtext, (0, 74))
-        mtext = text.font.render("Build time: " + str(var.btime[s]) + " seconds", True, var.black)  
-        screen.blit(mtext, (0, 94))
+        tooltip([
+            var.bname[s],
+            "Cost: " + str(var.cost[s]),
+            "Build time: " + str(var.btime[s]) + " seconds",
+        ])
       elif n == 6:
         mtext = text.font.render("Remove buildings (no refunds)", True, var.black)  
         screen.blit(mtext, (0, 54))
             
     if yc0 >= 54 and cursormode != "":
+      buildspeed = structure.buildspeedat((xc, yc))
+      power = structure.isfunctioningat((xc, yc))
+      tooltip([
+          f"Factories in range: {buildspeed}",
+          f"Power in range: {power}",
+      ])
       icon = cicon[cursormode]
       screen.blit(icon, (xc0-icon.get_width()/2,yc0-icon.get_height()/2))
   
@@ -286,6 +328,7 @@ def main():
     if var.launching:
       playing = False
     profile.stop("render")
+#    profile.printevery(5000)
   if var.launching:
     intro.ending(screen)
     

@@ -1,5 +1,5 @@
 import pygame, math
-import var, text
+import var, text, util
 
 def makegrey(img):
   img2 = img.copy()
@@ -82,20 +82,14 @@ def update():
 def remove(x, y, r):
   global slist, rlist, toupdate
   for j in range(0, len(slist)):
-    xs, ys = slist[j].pos
-    dx = (xs - x + var.xm2) % var.xm - var.xm2
-    dy = (ys - y + var.ym2) % var.ym - var.ym2
-    if dx*dx + dy*dy < r*r:
+    if util.mapdist((x, y), slist[j].pos) < r:
       rlist.add(j)
       toupdate = True
 
 def toonear(x, y):
   global slist
   for j in range(0, len(slist)):
-    xs, ys = slist[j].pos
-    dx = (xs - x + var.xm2) % var.xm - var.xm2
-    dy = (ys - y + var.ym2) % var.ym - var.ym2
-    if dx*dx + dy*dy < 32*32:
+    if util.mapdist((x, y), slist[j].pos) < 32:
       return True
   return False
 
@@ -112,10 +106,17 @@ def disinfect(amap):
   for s in slist:
     if s.isshield():
       for x,y in s.spot:
-        nx = (x + var.srad) / var.cell
-        ny = (y + var.srad) / var.cell
-        nr = s.r / var.cell
+        nx = (x + var.srad) // var.cell
+        ny = (y + var.srad) // var.cell
+        nr = s.r // var.cell
         pygame.draw.circle(amap, var.black, (nx, ny), nr, 1)
+
+def buildspeedat(pos):
+  return sum(struct.isfactory() and struct.withinrange(pos) for struct in slist)
+
+def isfunctioningat(pos):
+  return any(struct.iselectric() and struct.withinrange(pos) for struct in slist)
+  
 
 class Structure:
   def __init__(self, pos, img0, img1, btime):
@@ -157,26 +158,17 @@ class Structure:
     xp, yp = self.pos
     self.xa = (xp + xv/2 - xf + (xm - xv)/2) % xm - (xm - xv)/2
     self.ya = (yp + yv/2 - yf + ym/2) % ym - ym/2
-  def d2(self, other):
-    dx = (self.pos[0] - other.pos[0] + var.xm2) % var.xm - var.xm2
-    dy = (self.pos[1] - other.pos[1] + var.ym2) % var.ym - var.ym2
-    return dx*dx + dy*dy
+  def distanceto(self, other):
+    return util.mapdist(self.pos, other.pos)
 
   def updatebuildspeed(self, others):
     if self.finished: return
-    self.buildspeed = 0
-    for o in others:
-      if o.isfactory():
-        if self.d2(o) < o.radius * o.radius:
-          self.buildspeed += 1
+    self.buildspeed = buildspeedat(self.pos)
   def updatefunctioning(self, others):
     global toupdate
     if not self.finished: return
     wasfunctioning = self.functioning
-    self.functioning = False
-    for o in others:
-      if o.iselectric() and self.d2(o) < var.srad * var.srad:
-        self.functioning = True
+    self.functioning = isfunctioningat(self.pos)
     if wasfunctioning != self.functioning: toupdate = True
 
   def draw0(self, surf):
@@ -218,6 +210,10 @@ class Structure:
     return True
   def isshield(self):
     return False
+
+  def withinrange(self, pos):
+    return util.mapdist(self.pos, pos) < self.radius
+
 
 class Shield (Structure):
   def __init__(self, pos):

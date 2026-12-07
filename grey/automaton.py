@@ -19,9 +19,13 @@ profile = Profile()
 def initialize():
   global asize, amap, amap2, killmap, newcheck, jace, xa, ya
   asize = xa, ya = var.xm // var.cell, var.ym // var.cell
+  # Surface of the current iteration. black = empty, gray = infected
   amap = pygame.Surface(asize).convert()
+  # Surface of the next iteration. Partially completed throughout the iteration.
   amap2 = pygame.Surface(asize).convert()
   amap2.fill(var.black)
+  # Surface representing which cells are killed this iteration by shields.
+  # white = empty, black = shield
   killmap = pygame.Surface(asize).convert()
   killmap.set_colorkey(var.white)
   killmap.fill(var.white)
@@ -68,11 +72,14 @@ def update():
   if dtime >= 1: startgen()
 
 def startgen():
-  global tocheck, newcheck, ncheck, amap, amap2, killmap, layer, lastgen, index0
+  global tocheck, newcheck, ncheck, amap, amap2, killmap, layer, lastgen, index0, numinfected
   tocheck = list(newcheck)
   ncheck = len(tocheck)
   newcheck = set()
   amap.blit(amap2, (0,0))
+  amap.set_colorkey(var.black)
+  numinfected = pygame.mask.from_surface(amap).count()
+  amap.set_colorkey(None)
   amap.blit(killmap, (0,0))
   amap2 = amap.copy()
   layer = pygame.transform.scale(amap, var.msize)
@@ -80,4 +87,6 @@ def startgen():
   index0 = 0
   profile.reset()
 
+def finfected():
+  return numinfected / (xa * ya)
 
