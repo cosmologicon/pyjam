@@ -1,5 +1,5 @@
 import pygame, random
-import var
+import var, downtimer
 
 class Profile:
 	def __init__(self):
@@ -46,13 +46,16 @@ def initialize():
   startgen()
 
 def update():
-  global lastgen, index0, amap, jace, newcheck, amap2, xa, ya
-  profile.start()
-  now = pygame.time.get_ticks()
-  dtime = float(now - lastgen) / var.gen
-  index1 = min(int(dtime * len(tocheck) * 1.1), ncheck)
-  for j in range(index0, index1):
-    x, y = tocheck[j]
+  downtimer.run(0.003)
+  t = pygame.time.get_ticks()
+  if t >= lastgen + var.gen:
+    startgen()
+
+def rungen():
+  global newcheck, amap2
+  amap2 = amap.copy()
+  yield
+  for x, y in tocheck:
     neigh = set()
     for dx, dy in jace:
       neigh.add(((x+dx) % xa, (y+dy) % ya))
@@ -63,29 +66,26 @@ def update():
         if score >= 5:
           break
     wasset = amap.get_at((x,y)) == var.grey
-    isset = score >=  5 or score == 3
+    isset = score >= 5 or score == 3
     if isset != wasset:
       amap2.set_at((x,y), (var.black, var.grey)[isset])
       newcheck |= neigh
-  index0 = index1
-  profile.stop()
-  if dtime >= 1: startgen()
+    yield
+  print(pygame.time.get_ticks() - lastgen)
 
 def startgen():
-  global tocheck, newcheck, ncheck, amap, amap2, killmap, layer, lastgen, index0, numinfected
+  global tocheck, newcheck, amap, amap2, killmap, layer, numinfected, lastgen
+  downtimer.run()
+  lastgen = pygame.time.get_ticks()
   tocheck = list(newcheck)
-  ncheck = len(tocheck)
   newcheck = set()
   amap.blit(amap2, (0,0))
   amap.set_colorkey(var.black)
   numinfected = pygame.mask.from_surface(amap).count()
   amap.set_colorkey(None)
   amap.blit(killmap, (0,0))
-  amap2 = amap.copy()
   layer = pygame.transform.scale(amap, var.msize)
-  lastgen = pygame.time.get_ticks()
-  index0 = 0
-  profile.reset()
+  downtimer.add(rungen())
 
 def finfected():
   return numinfected / (xa * ya)

@@ -111,7 +111,7 @@ def main():
   tutorial.add("clickmine", "Click on the Ore Mine icon")
   tutorial.add("placemine", "Place a mine within range of both factory and power")
   tutorial.add("placemine2", "Mines may not be placed within range of each other")
-  while playing and automaton.ncheck > 0:
+  while playing and automaton.finfected() < 1:
     for event in pygame.event.get():
       if event.type == pygame.QUIT:
         playing = False
