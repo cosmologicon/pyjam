@@ -1,38 +1,9 @@
 import pygame, math
-import var, text, util
-
-def makegrey(img):
-  img2 = img.copy()
-  for x in range(0, img.get_width()):
-    for y in range(0, img.get_height()):
-      r, g, b, alf = img.get_at((x, y))
-      img2.set_at((x, y), (r/3, g/3, b/3, alf))
-  return img2
+from . import var, text, util, graphics
 
 def initialize():
-  global mimg, fimg, eimg, simg, wimg, limg, rimg, imgs
-  global mimg0, fimg0, eimg0, simg0, wimg0, limg0
   global emap, fmap, mmap, fspot
-  global slist, rlist
-
-  mimg = pygame.image.load("mine.png").convert_alpha()
-  mimg0 = makegrey(mimg)
-  fimg = pygame.image.load("factory.png").convert_alpha()
-  fimg0 = makegrey(fimg)
-  eimg = pygame.image.load("electric.png").convert_alpha()
-  eimg0 = makegrey(eimg)
-  simg = pygame.image.load("shield.png").convert_alpha()
-  simg0 = makegrey(simg)
-  wimg = pygame.image.load("warhead.png").convert_alpha()
-  wimg0 = makegrey(wimg)
-  limg = pygame.image.load("launch.png").convert_alpha()
-  limg0 = makegrey(limg)
-
-  rimg = pygame.image.load("bulldozer.png").convert_alpha()
-  liftoff = pygame.image.load("liftoff.png").convert_alpha()
-
-
-  imgs = (fimg, eimg, mimg, simg, limg, wimg, rimg)
+  global slist, rlist, toupdate
 
   emap = pygame.Surface(var.msize).convert_alpha()
   fmap = pygame.Surface(var.msize).convert_alpha()
@@ -119,11 +90,10 @@ def isfunctioningat(pos):
   
 
 class Structure:
-  def __init__(self, pos, img0, img1, btime):
+  def __init__(self, pos, imgname, btime):
     global toupdate
     self.pos = pos
-    self.buildingimg = img0
-    self.img = img1
+    self.imgname = imgname
     self.xa, self.ya = pos
     self.buildtime = btime
     self.buildspeed = 0
@@ -135,6 +105,7 @@ class Structure:
       self.buildfrac = 1
       self.finished = True
     toupdate = True
+    img1 = graphics.loadimg(imgname)
     self.xr = img1.get_width() / 2
     self.yr = img1.get_height() / 2
     self.ir = int(self.xr * 1.7)
@@ -186,7 +157,7 @@ class Structure:
           pygame.draw.circle(surf, var.black, (self.xa, self.ya), self.ir, 1)
         except:
           pass
-        surf.blit(self.buildingimg, (self.xa - self.xr, self.ya - self.yr))
+        graphics.drawimg(self.imgname, (self.xa, self.ya), grey = True, surf = surf)
       else:
         self.finished = True
         self.functioning = self.iselectric()
@@ -194,11 +165,11 @@ class Structure:
       self.lastdraw = now
     if self.finished:
       if self.functioning:
-        surf.blit(self.img, (self.xa - self.xr, self.ya - self.yr))
+        graphics.drawimg(self.imgname, (self.xa, self.ya), surf = surf)
         self.count(now - self.lastdraw)
         self.lastdraw = now
       else:
-        surf.blit(self.buildingimg, (self.xa - self.xr, self.ya - self.yr))
+        graphics.drawimg(self.imgname, (self.xa, self.ya), grey = True, surf = surf)
   def count(self, dt):
     pass
     
@@ -217,7 +188,7 @@ class Structure:
 
 class Shield (Structure):
   def __init__(self, pos):
-    Structure.__init__(self, pos, simg0, simg, 1000 * var.btime['shield'])
+    Structure.__init__(self, pos, "shield", 1000 * var.btime['shield'])
     self.r = var.srad/2
     self.time0 = pygame.time.get_ticks()
 
@@ -234,9 +205,9 @@ class Shield (Structure):
 class Mine (Structure):
   def __init__(self, pos, finished = False):
     if finished:
-      Structure.__init__(self, pos, mimg0, mimg, 0)
+      Structure.__init__(self, pos, "mine", 0)
     else:
-      Structure.__init__(self, pos, mimg0, mimg, 1000*var.btime['mine'])
+      Structure.__init__(self, pos, "mine", 1000*var.btime['mine'])
     self.clock = 0
   def count(self, dt):
     self.clock += dt
@@ -246,10 +217,10 @@ class Mine (Structure):
 class Electric (Structure):
   def __init__(self, pos, finished = False):
     if finished:
-      Structure.__init__(self, pos, eimg0, eimg, 0)
+      Structure.__init__(self, pos, "electric", 0)
       self.functioning = True
     else:
-      Structure.__init__(self, pos, eimg0, eimg, 1000*var.btime['electric'])
+      Structure.__init__(self, pos, "electric", 1000*var.btime['electric'])
     self.radius = 160
   def iselectric(self):
     return self.functioning
@@ -264,9 +235,9 @@ class Electric (Structure):
 class Factory (Structure):
   def __init__(self, pos, finished = False):
     if finished:
-      Structure.__init__(self, pos, fimg0, fimg, 0)
+      Structure.__init__(self, pos, "factory", 0)
     else:
-      Structure.__init__(self, pos, fimg0, fimg, 1000*var.btime['factory'])
+      Structure.__init__(self, pos, "factory", 1000*var.btime['factory'])
     self.radius = 160
   def isfactory(self):
     return self.functioning
@@ -275,7 +246,7 @@ class Factory (Structure):
 
 class Launch (Structure):
   def __init__(self, pos):
-    Structure.__init__(self, pos, limg0, limg, 1000*var.btime['launch'])
+    Structure.__init__(self, pos, "launch", 1000*var.btime['launch'])
     self.clock = 19999
   def count(self, dt):
     global toupdate
@@ -292,7 +263,7 @@ class Launch (Structure):
     
 class Warhead (Structure):
   def __init__(self, pos):
-    Structure.__init__(self, pos, limg0, limg, 1000*var.btime['warhead'])
+    Structure.__init__(self, pos, "warhead", 1000*var.btime['warhead'])
 
 
 

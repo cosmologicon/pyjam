@@ -1,5 +1,5 @@
 import pygame, math, random
-import text, var
+from . import text, var, graphics
 
 def go1(screen):
   pygame.event.clear()
@@ -17,9 +17,9 @@ def go1(screen):
     if pygame.event.peek(pygame.KEYUP): return False
     pygame.event.pump()
 
-  backdrop = pygame.image.load("media-lab-backdrop.png").convert_alpha()
-  victim = pygame.image.load("victim-1.png").convert_alpha()
-  foreground = pygame.image.load("media-lab-foreground.png").convert_alpha()
+  backdrop = graphics.loadimg("media-lab-backdrop")
+  victim = graphics.loadimg("victim-1")
+  foreground = graphics.loadimg("media-lab-foreground")
   h = var.yv2 - backdrop.get_height()/2
 
   messages = ["Hey, did someone spill something over here?",
@@ -79,11 +79,8 @@ def go2(screen, view, view2):
 def showtitle(screen):
   pygame.event.clear()
   screen.fill(var.black)
-  title = pygame.image.load("title.png").convert()
-  title = pygame.transform.scale(title, (title.get_width() * 16, title.get_height() * 16))
-  screen.blit(title, (var.xv2 - title.get_width()/2, var.yv2 - title.get_height()/2))
-  tabox = text.smallfont.render("a game by Christopher Night", True, var.white)
-  screen.blit(tabox, (var.xv2 - title.get_width()/3, var.yv2 + title.get_height()*0.41))
+  graphics.drawimg("title", center = (var.xv2, var.yv2), scale = 16)
+  text.render_at(screen, "a game by Christopher Night", (400, 400), fontsize = 12, color = var.white)
   pygame.display.flip()
   while not pygame.event.peek(pygame.KEYUP):
     pygame.event.pump()
@@ -119,7 +116,7 @@ def ending(screen):
     pygame.event.clear()
     clock.tick(120)
     screen.blit(sfield, (0,0))
-    pygame.draw.circle(screen, var.grey, (x + int(6 * math.sin((pygame.time.get_ticks() - t0) / 50.)), y), 2)
+    pygame.draw.circle(screen, var.grey, (x + int(6 * math.sin((pygame.time.get_ticks() - t0) / 100.)), y), 3)
     pygame.display.flip()
     y -= 1
     if y < 0:

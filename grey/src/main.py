@@ -1,6 +1,6 @@
 import sys, pygame, random, math
 from collections import defaultdict
-import var, terrain, structure, automaton, text, intro, util
+from . import var, terrain, structure, automaton, text, intro, util, graphics
 
 class Profile:
   def __init__(self):
@@ -34,6 +34,9 @@ class Tutorial:
     self.tips[tipname].alive = False
 tutorial = Tutorial()
 
+menu = "factory", "electric", "mine", "shield", "launch", "warhead", "bulldozer"
+
+
 def main():
 
   pygame.init()
@@ -66,12 +69,10 @@ def main():
   topbar.fill(var.thingrey)
   for j in range(1, 7):
     pygame.draw.line(topbar, var.white, (54*j, 0), (54*j, 54))
+
   j = 54/2
-  cicon = { "factory": structure.fimg, "electric": structure.eimg, "mine": structure.mimg,
-    "shield": structure.simg, "launch": structure.limg, "warhead": structure.wimg,
-    "remove": structure.rimg }
-  for img in structure.imgs:
-    topbar.blit(img, (j-img.get_width()/2, 54/2-img.get_height()/2))
+  for imgname in menu:
+    graphics.drawimg(imgname, (j, 54/2), surf = topbar)
     j += 54
 
   if intro.go1(screen):
@@ -97,8 +98,7 @@ def main():
     intro.showtitle(screen)
   else:
     intro.showtitle(screen)
-    tbox = text.font.render("Loading....", True, var.white)
-    screen.blit(tbox, (100, 400))  
+    text.render_at(screen, "Loading....", (100, 400), color = var.white)
     pygame.display.flip()
     tmap0 = terr.getterrain().convert_alpha()
     tmap = tmap0.copy()
@@ -135,16 +135,14 @@ def main():
   
     if leftclicking:
       if yc0 < 54:
-        if xc0 < 54: cursormode = "factory"
-        elif xc0 < 2*54: cursormode = "electric"
-        elif xc0 < 3*54:
-          cursormode = "mine"
-          tutorial.finish("clickmine")
-        elif xc0 < 4*54: cursormode = "shield"
-        elif xc0 < 5*54: cursormode = "launch"
-        elif xc0 < 6*54: cursormode = "warhead"
-        elif xc0 < 7*54: cursormode = "remove"
-        else: cursormode = ""
+        for j, button in enumerate(menu, 1):
+          if xc0 < j * 54:
+            cursormode = button
+            if button == "mine":
+              tutorial.finish("clickmine")
+            break
+        else:
+          cursormode = ""
       elif cursormode == "":
         pass
       elif cursormode == "remove":
@@ -184,6 +182,8 @@ def main():
           var.money -= var.cost['warhead']
           cursormode = ""
   
+    if keys[pygame.K_F1] and var.DEBUG:
+      var.launching = True
     if keys[pygame.K_s]:
       cursormode = "shield"
     if keys[pygame.K_e]:
@@ -198,7 +198,7 @@ def main():
       cursormode = "warhead"
     if keys[pygame.K_r]:
       cursormode = "remove"
-  
+
     if keys[pygame.K_u]:
       xg, yg = 0, 0
     if keys[pygame.K_c]:
@@ -311,8 +311,7 @@ def main():
             "Build time: " + str(var.btime[s]) + " seconds",
         ])
       elif n == 6:
-        mtext = text.font.render("Remove buildings (no refunds)", True, var.black)  
-        screen.blit(mtext, (0, 54))
+        text.render_at(screen, "Remove buildings (no refunds)", (0, 54))
             
     if yc0 >= 54 and cursormode != "":
       buildspeed = structure.buildspeedat((xc, yc))
@@ -321,8 +320,7 @@ def main():
           f"Factories in range: {buildspeed}",
           f"Power in range: {power}",
       ])
-      icon = cicon[cursormode]
-      screen.blit(icon, (xc0-icon.get_width()/2,yc0-icon.get_height()/2))
+      graphics.drawimg(cursormode, (xc0, yc0))
   
     pygame.display.flip()
     if var.launching:
@@ -331,5 +329,5 @@ def main():
 #    profile.printevery(5000)
   if var.launching:
     intro.ending(screen)
-    
+
 

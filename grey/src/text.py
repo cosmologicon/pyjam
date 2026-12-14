@@ -1,16 +1,16 @@
-import pygame
-import var
+import pygame, os
+from functools import cache
+from . import var, util
+
+@cache
+def getfont(fontname, fontsize):
+  path = os.path.join("fonts", f"{fontname}.ttf")
+  return pygame.font.Font(path, fontsize)
 
 def initialize():
-  global font, smallfont, messages, tlastupdate
-  font = pygame.font.Font("Vera.ttf", 18)
-  smallfont = pygame.font.Font("Vera.ttf", 12)
+  global messages, tlastupdate
   messages = []
   tlastupdate = pygame.time.get_ticks()
-
-def approach(x, target, dx):
-  if x <= target: return min(x + dx, target)
-  return max(x - dx, target)
 
 class Message:
   Tfadein = var.tfade
@@ -24,6 +24,7 @@ class Message:
     self.fadein = True
     self.t = 0
     self.alive = True
+    font = getfont("Vera", 18)
     self.surf = font.render(self.words, False, self.color)
     self.asurf = font.render(self.words, True, self.color)
     self.rect = self.surf.get_rect(center = pos)
@@ -32,7 +33,7 @@ class Message:
     if self.qwait and self is not messages[0]: dt = 0
     self.t += dt
     alpha = 1 if self.fadein else 0
-    self.alpha = approach(self.alpha, alpha, dt / self.Tfadein)
+    self.alpha = util.approach(self.alpha, alpha, dt / self.Tfadein)
     if not self.fadein and self.alpha == 0:
       self.alive = False
   def render(self, screen):
@@ -76,8 +77,9 @@ def addtip(tiptext):
   messages.append(message)
   return message
 
-def render_at(screen, mtext, pos, color = var.black, centerx = False, centery = False, alpha = 1):
+def render_at(screen, mtext, pos, fontname = "Vera", fontsize = 18, color = var.black, centerx = False, centery = False, alpha = 1):
   x, y = pos
+  font = getfont(fontname, fontsize)
   if alpha < 1:
     surf = font.render(mtext, False, color)
     surf.set_alpha(int(255 * alpha))

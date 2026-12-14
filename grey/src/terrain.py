@@ -1,5 +1,5 @@
 import pygame, math, random, threading
-import var, text
+from . import var, text, graphics
 
 class tthread (threading.Thread):
   def __init__(self, color1, color2, size, featuresize, saturation):
@@ -30,18 +30,13 @@ class tthread (threading.Thread):
         for b in range(0, 1+int((py + s)/sy)):
           self.map.blit(pygame.transform.scale(hill, (s,s)), (px-a*sx, py-b*sy))
 
-    university = pygame.image.load("university.png").convert_alpha()
-    xp, yp = -university.get_width()/2, -university.get_height()/2
-    uname = text.smallfont.render("Pastel University", True, var.black)
     for a in (0, 1):
       for b in (0, 1):
-        self.map.blit(university, (xp + a * var.xm, yp + b * var.ym))
-        self.map.blit(uname, (xp + a * var.xm, yp - 24 + b * var.ym))
-    cityhall = pygame.image.load("city-hall.png").convert_alpha()
-    xp, yp = var.xm2 - cityhall.get_width()/2, var.ym2 - cityhall.get_height()/2
-    cname = text.smallfont.render("City Hall", True, var.black)
-    self.map.blit(cityhall, (xp, yp))
-    self.map.blit(cname, (xp + 24, yp - 24))
+        px, py = a * var.xm, b * var.ym
+        graphics.drawimg("university", center = (px, py), surf = self.map)
+        text.render_at(self.map, "Pastel University", (px, py + 60), fontsize = 12, color = var.black, centerx = True, centery = True)
+    graphics.drawimg("city-hall", center = (var.xm2, var.ym2), surf = self.map)
+    text.render_at(self.map, "City Hall", (var.xm2, var.ym2 + 60), fontsize = 12, color = var.black, centerx = True, centery = True)
 
     self.done = True
 

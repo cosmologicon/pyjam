@@ -54,3 +54,5 @@ thinred = 255, 64, 64, 40
 thingrey = 64, 64, 64, 40
 
 
+DEBUG = True
+

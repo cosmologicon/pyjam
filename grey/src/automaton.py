@@ -1,5 +1,5 @@
 import pygame, random
-import var, downtimer
+from . import var, downtimer
 
 class Profile:
 	def __init__(self):
@@ -71,7 +71,6 @@ def rungen():
       amap2.set_at((x,y), (var.black, var.grey)[isset])
       newcheck |= neigh
     yield
-  print(pygame.time.get_ticks() - lastgen)
 
 def startgen():
   global tocheck, newcheck, amap, amap2, killmap, layer, numinfected, lastgen
