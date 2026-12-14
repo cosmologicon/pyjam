@@ -24,7 +24,7 @@ class Message:
     self.fadein = True
     self.t = 0
     self.alive = True
-    font = getfont("Vera", 18)
+    font = getfont("Asimovian", 18)
     self.surf = font.render(self.words, False, self.color)
     self.asurf = font.render(self.words, True, self.color)
     self.rect = self.surf.get_rect(center = pos)
@@ -77,7 +77,7 @@ def addtip(tiptext):
   messages.append(message)
   return message
 
-def render_at(screen, mtext, pos, fontname = "Vera", fontsize = 18, color = var.black, centerx = False, centery = False, alpha = 1):
+def render_at(screen, mtext, pos, fontname = "Asimovian", fontsize = 18, color = var.black, centerx = False, centery = False, alpha = 1):
   x, y = pos
   font = getfont(fontname, fontsize)
   if alpha < 1:

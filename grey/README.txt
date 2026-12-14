@@ -71,6 +71,5 @@ All code and graphics (one exception) is by Christopher Night, and is placed in 
 
 The blue-and-white fractal pattern used in one of the images is from Wikipedia, where it is given with a public domain license.
 
-I took the Vera font file from some other public domain game.
-
+Font license: Asimovian: OFL. Odibee Sans: OFL. See the fonts subdirectory.
 

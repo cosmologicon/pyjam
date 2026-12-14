@@ -145,7 +145,7 @@ def main():
           cursormode = ""
       elif cursormode == "":
         pass
-      elif cursormode == "remove":
+      elif cursormode == "bulldozer":
         structure.remove(xc, yc, 30)
       elif var.money < var.cost[cursormode]:
         text.addnotice("You can't afford that!")
@@ -197,7 +197,7 @@ def main():
     if keys[pygame.K_w]:
       cursormode = "warhead"
     if keys[pygame.K_r]:
-      cursormode = "remove"
+      cursormode = "bulldozer"
 
     if keys[pygame.K_u]:
       xg, yg = 0, 0
